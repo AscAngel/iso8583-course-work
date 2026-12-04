@@ -1,0 +1,35 @@
+# Build files
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+
+# Compiled files
+*.o
+*.a
+*.so
+*.exe
+
+# SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Logs
+*.log
+logs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Environment variables
+.env
