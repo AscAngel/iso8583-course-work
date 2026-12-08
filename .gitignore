@@ -1,0 +1,45 @@
+# CMake generated files
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+
+# C++ compiled files
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.so
+
+# Python generated files
+__pycache__/
+*.pyc
+*.pyo
+
+# Temporary SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# VS Code configuration
+.vscode/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db
