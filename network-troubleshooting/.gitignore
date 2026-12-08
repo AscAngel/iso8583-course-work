@@ -1,0 +1,43 @@
+# CMake generated files
+build/
+CMakeFiles/
+CMakeCache.txt
+
+# C++ compiled files
+*.o
+*.a
+*.so
+*.out
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Temporary databases
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# VS Code
+.vscode/
+
+# Logs and temporary files
+*.log
+*.tmp
+*:Zone.Identifier
+
+
+.venv/
+gateway/build/
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+*.pcap
