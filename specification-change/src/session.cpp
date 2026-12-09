@@ -16,6 +16,8 @@
 #include <cstdlib>
 #include <cstdint>
 #include <memory>
+
+#include "expiration_validation.hpp"
 namespace payment_gateway {
 namespace {
 std::string now_utc() {
@@ -265,7 +267,8 @@ std::string decision(const ParsedMessage& request, Database* db) {
 }
 ParsedMessage make_decline(const ParsedMessage& request, const std::string& code) {
     ParsedMessage response{};
-    response.mti=request.mti=="0100" ? "0110" : "0210";
+    response.mti = request.mti;
+    response.mti[2]++;
     for(int de : {11,13,37,41}) {
         if(request.present[de]) {
             response.present[de]=true;
@@ -287,6 +290,13 @@ void Session::start() {
             std::string input;
             if(!read_frame(client_.native_handle(),input,idle_timeout))break;
             auto started=std::chrono::steady_clock::now();
+
+            const std::time_t received_at = std::time(nullptr);
+            std::tm received_utc{};
+            gmtime_r(&received_at, &received_utc);
+
+            const int transaction_year = received_utc.tm_year + 1900; // tm_year is years since 1900
+
             ParsedMessage request{};
             try {request=parser.parse(input.substr(2));}
             catch(const ParseError& e) {
@@ -294,7 +304,12 @@ void Session::start() {
                 break;
             }
             bool local=(request.mti=="0100" || request.mti=="0200");
-            std::string reason=local ? decision(request,database_.get()) : "";
+            std::string reason = validate_expiration(request, transaction_year);
+
+            if (reason.empty() && local) {
+                reason = decision(request, database_.get());
+            }
+
             if(!reason.empty()) {
                 const auto response=make_decline(request,reason);
                 std::string output=framed(parser.compose(response));
