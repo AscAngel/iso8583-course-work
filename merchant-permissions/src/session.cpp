@@ -255,11 +255,29 @@ std::string decision(const ParsedMessage& request, Database* db) {
     if(!valid_luhn(request.fields[2]))return "14";
     if(!db)return "96";
     try {
-        auto stmt=db->prepare("SELECT 1 FROM authorized_merchants WHERE merchant_ref=:merchant LIMIT 1");
-        stmt.bind(":merchant",std::string_view(right_trim(request.fields[42])));
-        return stmt.step() ? "" : "03";
+        const std::string merchant = right_trim(request.fields[42]);
+
+        auto stmt = db->prepare("SELECT 1 FROM authorized_merchants WHERE merchant_ref=:merchant LIMIT 1");
+        stmt.bind(":merchant", std::string_view(merchant));
+
+        if(!stmt.step()){ //Merchant is not registered
+            return "03";
+        }
+            
+        if(!request.present[3] || request.fields[3].size() != 6){ // DE3 is missing or is not 6 digits long
+            return "30";
+        }
+            
+        const std::string transaction_type = request.mti + request.fields[3].substr(0, 2);
+
+        auto permission = db->prepare("SELECT 1 FROM merchant_permissions WHERE merchant_ref=:merchant AND transaction_type=:type LIMIT 1");
+        permission.bind(":merchant", std::string_view(merchant));
+        permission.bind(":type", std::string_view(transaction_type));
+
+        return permission.step() ? "" : "58"; // If the merchant has permission for this transaction type, return an empty string (indicating approval), otherwise return "58" (indicating lack of permission).
+
     } catch(const std::exception& error) {
-        log(std::string("Merchant database error: ")+error.what());
+        log(std::string("Merchant database error: ") + error.what());
         return "96";
     }
 }
